@@ -1,0 +1,5 @@
+node_modules/
+.env
+commentiq.db
+*.db-shm
+*.db-wal

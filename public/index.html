@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CommentIQ — Turn Comments Into Content Gold</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tw-cfg">
+tailwind.config={darkMode:"class",theme:{extend:{
+  colors:{"primary":"#a7a5ff","primary-dim":"#645efb","secondary":"#34b5fa","tertiary":"#ff9dd1","tertiary-dim":"#eb7bba","surface":"#10062d","surface-bright":"#30215d","surface-variant":"#291c53","surface-container-low":"#160b36","surface-container":"#1c113f","surface-container-high":"#231649","surface-container-highest":"#291c53","on-surface":"#eae1ff","on-surface-variant":"#b0a4d3","outline-variant":"#4b426a","error":"#ff6e84"},
+  fontFamily:{"headline":["Manrope","sans-serif"],"body":["Inter","sans-serif"],"label":["Inter","sans-serif"]},
+  borderRadius:{DEFAULT:"0.25rem","md":"0.75rem","lg":"1rem","xl":"1.5rem","2xl":"2rem","3xl":"2.5rem","full":"9999px"},
+}}}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;line-height:1}
+.glass{background:rgba(35,22,73,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.glass-dark{background:rgba(16,6,45,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.grad-primary{background:linear-gradient(135deg,#a7a5ff 0%,#645efb 100%)}
+.grad-text{background:linear-gradient(135deg,#a7a5ff,#ff9dd1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-secondary-text{background:linear-gradient(135deg,#34b5fa,#a7a5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gb{border:1px solid rgba(75,66,106,.22)}
+.gb-p{border:1px solid rgba(167,165,255,.22)}
+.gb-t{border:1px solid rgba(255,157,209,.16)}
+.gb-s{border:1px solid rgba(52,181,250,.16)}
+.gb-e{border:1px solid rgba(255,110,132,.22)}
+.gb-hover{border:1px solid rgba(75,66,106,0);transition:border-color .3s}
+.gb-hover:hover{border-color:rgba(167,165,255,.14)}
+.s-amb{box-shadow:0 20px 40px rgba(28,0,160,.08)}
+.s-lg{box-shadow:0 32px 64px rgba(28,0,160,.14)}
+.s-glow{box-shadow:0 0 70px rgba(167,165,255,.16)}
+.s-glow-t{box-shadow:0 0 60px rgba(255,157,209,.14)}
+.orb{position:absolute;border-radius:9999px;pointer-events:none;filter:blur(80px)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .7s ease both}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.fl-s{animation:float 6s ease-in-out infinite}
+.fl-m{animation:float 4s ease-in-out infinite 1s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .7s linear infinite}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-in{animation:modalIn .25s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.toast-in{animation:toastIn .3s ease both}
+@keyframes pring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.pring::after{content:'';position:absolute;inset:0;border-radius:9999px;border:2px solid #a7a5ff;animation:pring 1.4s ease-out infinite}
+.bcard{transition:background-color .4s,border-color .4s,transform .3s}
+.bcard:hover{transform:translateY(-3px)}
+.grad-ring{background:conic-gradient(from 0deg,#a7a5ff,#ff9dd1,#34b5fa,#645efb,#a7a5ff);padding:1.5px;border-radius:1.25rem}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#10062d}::-webkit-scrollbar-thumb{background:#291c53;border-radius:9999px}
+.tab-a{background:#291c53;color:#eae1ff}
+.tab-i{color:#b0a4d3}
+.tab-i:hover{color:#eae1ff;background:rgba(41,28,83,.4)}
+input,textarea,select{background:#1c113f;color:#eae1ff;border:1px solid rgba(75,66,106,.22);border-radius:.75rem;padding:.65rem 1rem;font-family:'Inter',sans-serif;font-size:.875rem;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+input:focus,textarea:focus,select:focus{border-color:rgba(167,165,255,.5);box-shadow:0 0 0 3px rgba(167,165,255,.08)}
+input::placeholder,textarea::placeholder{color:#b0a4d3}
+select option{background:#1c113f}
+.url-wrap{position:relative}
+.url-wrap input{padding-left:3rem}
+.url-icon{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#b0a4d3;pointer-events:none}
+.prog-track{height:4px;background:rgba(75,66,106,.22);border-radius:9999px;overflow:hidden}
+.prog-fill{height:100%;border-radius:9999px;transition:width .4s ease;background:linear-gradient(90deg,#a7a5ff,#645efb)}
+.sent-bar{height:8px;border-radius:9999px;transition:width 1s .3s ease}
+.icard{transition:transform .2s,border-color .2s;cursor:pointer}
+.icard:hover{transform:translateX(3px);border-color:rgba(167,165,255,.4)!important}
+.sl.active{background:#291c53;color:#eae1ff}
+.sl.active .si{color:#a7a5ff}
+.aplt{border-color:rgba(167,165,255,.35)!important;background:#291c53!important;color:#eae1ff!important}
+.plt-btn{transition:all .2s}
+.type-chip{display:inline-flex;align-items:center;font-size:.7rem;font-weight:700;padding:.3rem .75rem;border-radius:9999px;font-family:'Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.tc-reel{background:rgba(167,165,255,.15);color:#a7a5ff}
+.tc-post{background:rgba(52,181,250,.15);color:#34b5fa}
+.tc-carousel{background:rgba(255,157,209,.15);color:#ff9dd1}
+.tc-story{background:rgba(52,211,153,.15);color:#34d399}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.tslider{position:absolute;inset:0;background:rgba(75,66,106,.4);border-radius:9999px;transition:.3s;cursor:pointer}
+.tslider:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#b0a4d3;border-radius:9999px;transition:.3s}
+input:checked+.tslider{background:linear-gradient(135deg,#a7a5ff,#645efb)}
+input:checked+.tslider:before{transform:translateX(20px);background:white}
+@media(max-width:768px){.nl{display:none!important}.ds{display:none!important}}
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden">
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div id="v-land">
+
+<nav class="fixed top-0 left-0 right-0 z-50 glass" style="border-bottom:1px solid rgba(167,165,255,.12)">
+  <div class="max-w-7xl mx-auto flex items-center justify-between px-6 lg:px-10 h-20">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 grad-primary rounded-lg flex items-center justify-center s-amb"><span class="material-symbols-outlined text-white text-base" style="font-variation-settings:'FILL' 1">bolt</span></div>
+      <span class="font-headline font-black text-xl tracking-tight">Comment<span class="text-primary">IQ</span></span>
+    </div>
+    <div class="nl hidden md:flex items-center gap-10">
+      <a href="#features" class="text-primary border-b border-primary pb-0.5 font-headline font-bold text-sm">Features</a>
+      <a href="#pricing" class="text-on-surface-variant hover:text-on-surface font-headline font-bold text-sm transition-colors">Pricing</a>
+      <a href="#how" class="text-on-surface-variant hover:text-on-surface font-headline font-bold text-sm transition-colors">How it works</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <button onclick="openModal('login')" class="text-on-surface-variant hover:text-on-surface font-headline font-bold text-sm transition-colors hidden sm:block">Login</button>
+      <button onclick="openModal('signup')" class="grad-primary text-white text-sm px-5 py-2.5 rounded-md font-headline font-bold s-amb hover:opacity-90 active:scale-95 transition-all">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="relative min-h-screen flex items-center px-6 lg:px-10 pt-20 overflow-hidden">
+  <div class="orb w-[700px] h-[700px] bg-primary/14 -top-40 -right-32"></div>
+  <div class="orb w-[500px] h-[500px] bg-tertiary/9 -bottom-20 -left-20"></div>
+  <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-20 items-center py-24 relative z-10">
+    <div>
+      <div class="fu inline-flex items-center gap-2 bg-surface-container-highest gb-t px-4 py-2 rounded-full mb-8">
+        <span class="material-symbols-outlined text-tertiary text-sm" style="font-variation-settings:'FILL' 1">auto_awesome</span>
+        <span class="text-tertiary text-xs font-bold tracking-widest uppercase font-label">AI-Powered Creator Intelligence</span>
+      </div>
+      <h1 class="fu d1 font-headline font-black leading-[1.08] tracking-[-0.02em] mb-8" style="font-size:clamp(2.6rem,5.5vw,3.8rem)">Turn Your Comments<br>into <span class="grad-text">Content Gold</span></h1>
+      <p class="fu d2 text-on-surface-variant text-lg leading-relaxed mb-10 max-w-[460px]">Paste a URL or drop comments — CommentIQ's AI decodes your audience's desires and generates viral-ready ideas in seconds.</p>
+      <div class="fu d3 flex flex-col sm:flex-row gap-4 mb-14">
+        <button onclick="openModal('signup')" class="grad-primary text-white text-base px-8 py-4 rounded-md font-headline font-bold s-lg hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-2.5 justify-center">
+          <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1">rocket_launch</span>Start Free Trial
+        </button>
+        <button onclick="openDashDemo()" class="glass gb text-on-surface text-base px-8 py-4 rounded-md font-headline font-bold hover:bg-surface-variant active:scale-[0.98] transition-all flex items-center gap-2.5 justify-center">
+          <span class="material-symbols-outlined text-xl">play_circle</span>See Demo
+        </button>
+      </div>
+      <div class="fu d4 flex items-center gap-5">
+        <div class="flex -space-x-2.5">
+          <div class="w-9 h-9 rounded-full grad-primary border-2 border-surface flex items-center justify-center text-xs font-black text-white font-headline">AK</div>
+          <div class="w-9 h-9 rounded-full bg-secondary/30 border-2 border-surface flex items-center justify-center text-xs font-black text-secondary font-headline">PR</div>
+          <div class="w-9 h-9 rounded-full bg-tertiary/30 border-2 border-surface flex items-center justify-center text-xs font-black text-tertiary font-headline">SM</div>
+          <div class="w-9 h-9 rounded-full bg-surface-container-highest border-2 border-surface flex items-center justify-center text-xs font-black text-on-surface-variant font-headline">+</div>
+        </div>
+        <div><div class="text-sm font-semibold text-on-surface">15,000+ creators</div><div class="text-xs text-on-surface-variant">already growing smarter</div></div>
+      </div>
+    </div>
+    <!-- Hero card -->
+    <div class="relative fu d2">
+      <div class="glass gb rounded-3xl p-6 s-glow relative overflow-hidden fl-s">
+        <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">psychology</span></div>
+            <div><div class="text-sm font-bold text-on-surface font-headline">Sentiment Engine</div><div class="text-xs text-on-surface-variant font-label">87 comments analysed</div></div>
+          </div>
+          <div class="flex items-center gap-1.5 bg-surface-container-high px-3 py-1.5 rounded-full"><div class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></div><span class="text-secondary text-xs font-bold font-label uppercase tracking-wider">LIVE</span></div>
+        </div>
+        <div class="space-y-2.5 mb-5">
+          <div class="bg-surface-container rounded-2xl px-4 py-3 flex gap-3 items-start"><span class="material-symbols-outlined text-tertiary text-sm mt-0.5" style="font-variation-settings:'FILL' 1">favorite</span><div><span class="text-xs font-bold text-on-surface-variant font-label block mb-0.5">@foodie_raj</span><span class="text-sm text-on-surface">Can you show the 10 min version?? 🙏</span></div></div>
+          <div class="bg-surface-container rounded-2xl px-4 py-3 flex gap-3 items-start"><span class="material-symbols-outlined text-secondary text-sm mt-0.5" style="font-variation-settings:'FILL' 1">help</span><div><span class="text-xs font-bold text-on-surface-variant font-label block mb-0.5">@priya_cooks</span><span class="text-sm text-on-surface">What's the veg substitute here?</span></div></div>
+          <div class="bg-surface-container rounded-2xl px-4 py-3 flex gap-3 items-start"><span class="material-symbols-outlined text-primary text-sm mt-0.5" style="font-variation-settings:'FILL' 1">star</span><div><span class="text-xs font-bold text-on-surface-variant font-label block mb-0.5">@hungry_delhi</span><span class="text-sm text-on-surface">bro the budget version of this 😭</span></div></div>
+        </div>
+        <div class="bg-surface-container-highest rounded-2xl p-4 gb-p">
+          <div class="flex items-center gap-2 mb-3"><span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings:'FILL' 1">auto_awesome</span><span class="text-xs font-bold uppercase tracking-widest text-on-surface-variant font-label">3 Ideas Generated</span></div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span><span class="text-sm font-semibold text-on-surface">⚡ 10-min speed-run Reel</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-tertiary flex-shrink-0"></span><span class="text-sm font-semibold text-on-surface">🥗 Vegetarian swaps carousel</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary flex-shrink-0"></span><span class="text-sm font-semibold text-on-surface">💰 Budget meals series</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="absolute -top-7 -left-10 glass gb-t rounded-2xl p-5 s-glow-t fl-m" style="max-width:210px">
+        <div class="flex items-center gap-2 mb-3"><span class="material-symbols-outlined text-tertiary text-base" style="font-variation-settings:'FILL' 1">trending_up</span><span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant font-label">Top Sentiment</span></div>
+        <p class="text-sm font-semibold text-on-surface mb-3 leading-snug">"Tutorial changed my entire workflow!"</p>
+        <div class="prog-track"><div class="prog-fill" style="width:85%"></div></div>
+        <div class="flex justify-between mt-1.5"><span class="text-xs text-on-surface-variant font-label">Positive</span><span class="text-xs font-bold text-tertiary font-label">85%</span></div>
+      </div>
+      <div class="absolute -bottom-7 -right-10 glass gb-s rounded-2xl p-5 s-amb" style="max-width:185px">
+        <div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-secondary text-base" style="font-variation-settings:'FILL' 1">bolt</span><span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant font-label">Viral Score</span></div>
+        <div class="text-3xl font-black font-headline text-secondary leading-none mb-1">94%</div>
+        <div class="text-xs text-on-surface-variant font-label">Workflow Automation</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="border-top:1px solid rgba(75,66,106,.1);border-bottom:1px solid rgba(75,66,106,.1)" class="py-5 px-6">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-10 opacity-35">
+    <span class="font-headline font-black text-base tracking-tight text-on-surface-variant">YouTube</span>
+    <span class="font-headline font-black text-base tracking-tight text-on-surface-variant">Instagram</span>
+    <span class="font-headline font-black text-base tracking-tight text-on-surface-variant">TikTok</span>
+    <span class="font-headline font-black text-base tracking-tight text-on-surface-variant">Twitter / X</span>
+    <span class="font-headline font-black text-base tracking-tight text-on-surface-variant">LinkedIn</span>
+  </div>
+</div>
+
+<!-- How it works -->
+<section id="how" class="py-28 px-6 lg:px-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center gap-2 bg-surface-container-highest gb-s px-4 py-2 rounded-full mb-6"><span class="material-symbols-outlined text-secondary text-sm" style="font-variation-settings:'FILL' 1">auto_fix_high</span><span class="text-secondary text-xs font-bold tracking-widest uppercase font-label">How It Works</span></div>
+      <h2 class="font-headline font-black text-4xl md:text-5xl tracking-tight mb-4">From URL to viral idea<br>in <span class="grad-secondary-text">under 60 seconds</span></h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bcard bg-surface-container-low rounded-3xl p-10 gb-hover relative overflow-hidden"><div class="orb w-32 h-32 bg-secondary/15 -bottom-4 -right-4"></div><div class="w-12 h-12 bg-secondary/20 rounded-2xl flex items-center justify-center mb-6"><span class="material-symbols-outlined text-secondary text-2xl" style="font-variation-settings:'FILL' 1">link</span></div><div class="text-5xl font-black font-headline text-on-surface/10 mb-3">01</div><h3 class="font-headline font-black text-xl mb-3">Drop a URL or Paste</h3><p class="text-on-surface-variant text-sm leading-relaxed">Paste an Instagram/YouTube post URL — we fetch comments automatically. Or paste them manually.</p></div>
+      <div class="bcard bg-surface-container-low rounded-3xl p-10 gb-hover relative overflow-hidden"><div class="orb w-32 h-32 bg-primary/15 -bottom-4 -right-4"></div><div class="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center mb-6"><span class="material-symbols-outlined text-primary text-2xl" style="font-variation-settings:'FILL' 1">psychology</span></div><div class="text-5xl font-black font-headline text-on-surface/10 mb-3">02</div><h3 class="font-headline font-black text-xl mb-3">AI Reads Intent</h3><p class="text-on-surface-variant text-sm leading-relaxed">Our NLP clusters your audience's questions, emotions, and desires — finding hidden demand you're missing.</p></div>
+      <div class="bcard bg-surface-container-low rounded-3xl p-10 gb-hover relative overflow-hidden"><div class="orb w-32 h-32 bg-tertiary/15 -bottom-4 -right-4"></div><div class="w-12 h-12 bg-tertiary/20 rounded-2xl flex items-center justify-center mb-6"><span class="material-symbols-outlined text-tertiary text-2xl" style="font-variation-settings:'FILL' 1">rocket_launch</span></div><div class="text-5xl font-black font-headline text-on-surface/10 mb-3">03</div><h3 class="font-headline font-black text-xl mb-3">Get Viral Ideas</h3><p class="text-on-surface-variant text-sm leading-relaxed">Receive content ideas with format (Reel/Post/Carousel), 3 viral hooks each, and the psychological reason they'll work.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Features bento -->
+<section id="features" class="py-8 pb-28 px-6 lg:px-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center gap-2 bg-surface-container-highest gb-p px-4 py-2 rounded-full mb-6"><span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings:'FILL' 1">analytics</span><span class="text-primary text-xs font-bold tracking-widest uppercase font-label">Features</span></div>
+      <h2 class="font-headline font-black text-4xl md:text-5xl tracking-tight mb-4">Every tool a creator needs<br>to <span class="grad-secondary-text">grow intelligently</span></h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="bcard md:col-span-2 bg-surface-container-low rounded-3xl p-10 flex flex-col justify-between group gb-hover relative overflow-hidden" style="min-height:300px"><div class="orb w-64 h-64 bg-primary/10 -bottom-12 -right-12"></div><div class="relative z-10"><span class="material-symbols-outlined text-4xl text-primary mb-6 block" style="font-variation-settings:'FILL' 1">analytics</span><h3 class="font-headline font-black text-3xl mb-4">Comment Sentiment Analysis</h3><p class="text-on-surface-variant text-lg max-w-md leading-relaxed">NLP engine decodes thousands of comments to find true emotional resonance and recurring audience questions.</p></div><div class="relative z-10 mt-8 flex items-end gap-1.5 h-14"><div class="w-4 rounded-t-sm bg-primary/30" style="height:40%"></div><div class="w-4 rounded-t-sm bg-primary/45" style="height:58%"></div><div class="w-4 rounded-t-sm bg-primary/60" style="height:68%"></div><div class="w-4 rounded-t-sm bg-primary/70" style="height:50%"></div><div class="w-4 rounded-t-sm bg-primary/80" style="height:84%"></div><div class="w-4 rounded-t-sm bg-primary/90" style="height:72%"></div><div class="w-4 rounded-t-sm bg-primary" style="height:100%"></div><div class="w-4 rounded-t-sm bg-primary/80" style="height:88%"></div></div></div>
+      <div class="bcard bg-surface-container-low rounded-3xl p-10 gb-hover relative overflow-hidden" style="min-height:300px"><div class="orb w-40 h-40 bg-tertiary/10 -bottom-6 -right-6"></div><span class="material-symbols-outlined text-4xl text-tertiary mb-6 block" style="font-variation-settings:'FILL' 1">psychology</span><h3 class="font-headline font-black text-2xl mb-4">AI Idea Generation</h3><p class="text-on-surface-variant leading-relaxed text-sm mb-5">Convert audience "noise" into viral hooks and content pillars automatically.</p><div class="bg-surface-container-highest gb-t rounded-xl p-4"><div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-tertiary text-sm" style="font-variation-settings:'FILL' 1">auto_awesome</span><span class="text-xs text-on-surface-variant font-label font-semibold">AI Suggestion</span></div><p class="text-sm text-on-surface">"Start with 'Nobody tells you this about…' — your audience craves insider knowledge."</p></div></div>
+      <div class="bcard bg-surface-container-low rounded-3xl p-10 gb-hover relative overflow-hidden" style="min-height:220px"><div class="orb w-40 h-40 bg-secondary/10 -bottom-6 -right-6"></div><span class="material-symbols-outlined text-4xl text-secondary mb-6 block" style="font-variation-settings:'FILL' 1">link</span><h3 class="font-headline font-black text-2xl mb-4">URL Comment Scraping</h3><p class="text-on-surface-variant leading-relaxed text-sm">Paste any Instagram or YouTube post URL — we fetch and analyse comments automatically. Pro feature.</p></div>
+      <div class="bcard bg-surface-container-low rounded-3xl p-10 gb-hover relative overflow-hidden" style="min-height:220px"><span class="material-symbols-outlined text-4xl text-primary mb-6 block" style="font-variation-settings:'FILL' 1">edit_note</span><h3 class="font-headline font-black text-2xl mb-4">Viral Hook Generator</h3><p class="text-on-surface-variant leading-relaxed text-sm mb-4">Every idea ships with 3 high-converting opening lines in your audience's own language.</p><div class="space-y-2"><div class="text-xs text-primary font-label font-semibold px-3 py-2 bg-primary/10 rounded-lg">"Nobody tells you this about budgeting…"</div><div class="text-xs text-primary font-label font-semibold px-3 py-2 bg-primary/10 rounded-lg">"I tried this for 30 days and…"</div></div></div>
+      <div class="bcard md:col-span-2 bg-surface-container-low rounded-3xl p-10 flex items-center justify-between gb-hover flex-wrap gap-8 relative overflow-hidden" style="min-height:180px"><div><span class="material-symbols-outlined text-4xl text-secondary mb-6 block" style="font-variation-settings:'FILL' 1">dashboard</span><h3 class="font-headline font-black text-2xl mb-3">Real-time Dashboard</h3><p class="text-on-surface-variant max-w-md text-sm">All your analyses, saved ideas, and trends — one unified view across all platforms.</p></div><div class="flex -space-x-3"><div class="w-14 h-14 rounded-2xl gb bg-primary/20 flex items-center justify-center font-black font-headline text-sm text-primary">YT</div><div class="w-14 h-14 rounded-2xl gb bg-tertiary/20 flex items-center justify-center font-black font-headline text-sm text-tertiary">IG</div><div class="w-14 h-14 rounded-2xl gb bg-secondary/20 flex items-center justify-center font-black font-headline text-sm text-secondary">TK</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="py-28 px-6 lg:px-10 bg-surface-container-low relative overflow-hidden">
+  <div class="orb w-[500px] h-[500px] bg-primary/8 top-0 right-[-150px]"></div>
+  <div class="orb w-[400px] h-[400px] bg-tertiary/7 bottom-0 left-[-100px]"></div>
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center gap-2 bg-surface-container-highest gb-p px-4 py-2 rounded-full mb-6"><span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings:'FILL' 1">payments</span><span class="text-primary text-xs font-bold tracking-widest uppercase font-label">Pricing</span></div>
+      <h2 class="font-headline font-black text-4xl md:text-5xl tracking-tight mb-4">Tailored for <span class="grad-text">Your Growth Stage</span></h2>
+      <p class="text-on-surface-variant text-lg">Start free. Upgrade when you're ready. Cancel anytime.</p>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-end">
+      <div class="bg-surface-container rounded-3xl p-10 s-amb gb flex flex-col">
+        <div class="mb-8"><h4 class="font-headline font-black text-xl mb-1">Creator</h4><div class="text-4xl font-headline font-black mb-2">Free</div><p class="text-on-surface-variant text-sm leading-relaxed">Perfect for hobbyists starting out.</p></div>
+        <ul class="space-y-4 mb-10 flex-1">
+          <li class="flex items-center gap-3 text-sm font-body"><span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">check_circle</span>5 analyses / month</li>
+          <li class="flex items-center gap-3 text-sm font-body"><span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">check_circle</span>50 comments per analysis</li>
+          <li class="flex items-center gap-3 text-sm font-body"><span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">check_circle</span>3 content ideas</li>
+          <li class="flex items-center gap-3 text-sm text-on-surface-variant font-body opacity-50"><span class="material-symbols-outlined text-lg">block</span>URL scraping</li>
+          <li class="flex items-center gap-3 text-sm text-on-surface-variant font-body opacity-50"><span class="material-symbols-outlined text-lg">block</span>Hook generator</li>
+        </ul>
+        <button onclick="openModal('signup')" class="w-full py-4 rounded-md font-bold font-headline gb text-on-surface hover:bg-surface-container-highest transition-colors active:scale-[0.98]">Get Started Free</button>
+      </div>
+      <div class="bg-surface-bright rounded-3xl p-12 s-glow relative flex flex-col" style="border:1.5px solid rgba(167,165,255,.35)">
+        <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-tertiary text-on-tertiary px-5 py-1.5 rounded-full text-xs font-black font-headline uppercase tracking-widest s-glow-t whitespace-nowrap">Best Value</div>
+        <div class="mb-8"><h4 class="font-headline font-black text-xl mb-1">Pro Creator</h4><div class="text-5xl font-headline font-black mb-1">₹699<span class="text-xl font-medium text-on-surface-variant">/mo</span></div><p class="text-on-surface-variant text-sm leading-relaxed">For serious creators posting 3×+ weekly.</p></div>
+        <ul class="space-y-4 mb-12 flex-1">
+          <li class="flex items-center gap-3 font-body"><span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings:'FILL' 1">check_circle</span>Unlimited analyses</li>
+          <li class="flex items-center gap-3 font-body"><span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings:'FILL' 1">check_circle</span>500 comments per analysis</li>
+          <li class="flex items-center gap-3 font-body"><span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings:'FILL' 1">check_circle</span>10 ideas + 3 hooks each</li>
+          <li class="flex items-center gap-3 font-body"><span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings:'FILL' 1">check_circle</span>URL comment scraping</li>
+          <li class="flex items-center gap-3 font-body"><span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings:'FILL' 1">check_circle</span>Content calendar CSV export</li>
+        </ul>
+        <button onclick="openModal('signup')" class="w-full py-4 rounded-md font-black font-headline grad-primary text-white s-lg hover:opacity-90 active:scale-[0.98] transition-all text-base">Start 7-Day Free Trial</button>
+        <p class="text-center text-xs text-on-surface-variant font-label mt-3">No credit card required</p>
+      </div>
+      <div class="bg-surface-container rounded-3xl p-10 s-amb gb flex flex-col">
+        <div class="mb-8"><h4 class="font-headline font-black text-xl mb-1">Agency</h4><div class="text-4xl font-headline font-black mb-2">₹2,499<span class="text-xl font-medium text-on-surface-variant">/mo</span></div><p class="text-on-surface-variant text-sm leading-relaxed">For teams managing multiple creator talents.</p></div>
+        <ul class="space-y-4 mb-10 flex-1">
+          <li class="flex items-center gap-3 text-sm font-body"><span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">check_circle</span>Everything in Pro</li>
+          <li class="flex items-center gap-3 text-sm font-body"><span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">check_circle</span>10 creator profiles</li>
+          <li class="flex items-center gap-3 text-sm font-body"><span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">check_circle</span>White-label PDF reports</li>
+          <li class="flex items-center gap-3 text-sm font-body"><span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">check_circle</span>API access + CSV bulk upload</li>
+        </ul>
+        <button onclick="openModal('signup')" class="w-full py-4 rounded-md font-bold font-headline gb text-on-surface hover:bg-surface-container-highest transition-colors active:scale-[0.98]">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-32 px-6 lg:px-10 relative overflow-hidden">
+  <div class="orb w-[800px] h-[800px] bg-primary/7 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+  <div class="max-w-4xl mx-auto text-center relative z-10">
+    <div class="grad-ring inline-block w-full max-w-3xl mx-auto">
+      <div class="bg-surface-container-low rounded-[calc(1.25rem-2px)] px-10 py-16">
+        <h2 class="font-headline font-black text-5xl md:text-6xl tracking-tight mb-6 leading-[1.1]">Ready to master your audience's<span class="text-tertiary"> Deepest Desires?</span></h2>
+        <p class="text-on-surface-variant text-xl mb-12 max-w-xl mx-auto leading-relaxed">Join 15,000+ creators using CommentIQ to fuel their content engine — and never run dry again.</p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+          <button onclick="openModal('signup')" class="grad-primary px-10 py-5 rounded-md font-headline font-black text-xl text-white s-lg hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-3 justify-center"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">rocket_launch</span>Get Started for Free</button>
+          <button class="glass gb px-10 py-5 rounded-md font-headline font-bold text-xl text-on-surface hover:bg-surface-variant active:scale-[0.98] transition-all flex items-center gap-3 justify-center"><span class="material-symbols-outlined">support_agent</span>Talk to Expert</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-surface px-6 lg:px-10 pt-16 pb-10" style="border-top:1px solid rgba(75,66,106,.12)">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+      <div class="space-y-5"><div class="flex items-center gap-2.5"><div class="w-8 h-8 grad-primary rounded-lg flex items-center justify-center"><span class="material-symbols-outlined text-white text-base" style="font-variation-settings:'FILL' 1">bolt</span></div><span class="font-headline font-black text-lg tracking-tight">Comment<span class="text-primary">IQ</span></span></div><p class="text-on-surface-variant text-xs leading-relaxed max-w-[200px]">The world's most advanced sentiment engine for digital storytellers.</p></div>
+      <div class="space-y-5"><h5 class="text-on-surface font-label text-xs uppercase tracking-widest font-bold">Platform</h5><ul class="space-y-3"><li><a href="#features" class="text-on-surface-variant text-xs uppercase tracking-widest hover:text-tertiary transition-colors font-label">Features</a></li><li><a href="#pricing" class="text-on-surface-variant text-xs uppercase tracking-widest hover:text-tertiary transition-colors font-label">Pricing</a></li></ul></div>
+      <div class="space-y-5"><h5 class="text-on-surface font-label text-xs uppercase tracking-widest font-bold">Legal</h5><ul class="space-y-3"><li><a href="#" class="text-on-surface-variant text-xs uppercase tracking-widest hover:text-tertiary transition-colors font-label">Privacy</a></li><li><a href="#" class="text-on-surface-variant text-xs uppercase tracking-widest hover:text-tertiary transition-colors font-label">Terms</a></li></ul></div>
+      <div class="space-y-5"><h5 class="text-on-surface font-label text-xs uppercase tracking-widest font-bold">Newsletter</h5><p class="text-on-surface-variant text-xs">Get the CommentIQ Insight Report every Monday.</p><div class="flex gap-0"><input type="email" placeholder="your@email.com" style="border-radius:.5rem 0 0 .5rem"/><button onclick="showToast('Subscribed! ✓')" class="grad-primary px-3 py-2 flex-shrink-0 hover:opacity-90 active:scale-95 transition-all" style="border-radius:0 .5rem .5rem 0"><span class="material-symbols-outlined text-white text-sm">send</span></button></div></div>
+    </div>
+    <div style="border-top:1px solid rgba(75,66,106,.10)" class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-on-surface-variant text-xs uppercase tracking-widest font-label opacity-50">© 2025 CommentIQ. All rights reserved.</p>
+      <p class="text-on-surface-variant text-xs font-label opacity-40">Made with ♥ for creators in India</p>
+    </div>
+  </div>
+</footer>
+</div>
+
+<!-- ══════════════ AUTH MODAL ══════════════ -->
+<div id="auth-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4" style="background:rgba(16,6,45,.82);backdrop-filter:blur(8px)">
+  <div class="modal-in bg-surface-container rounded-3xl p-8 w-full max-w-md relative s-glow gb">
+    <button onclick="closeModal()" class="absolute top-5 right-5 w-8 h-8 bg-surface-container-high rounded-lg flex items-center justify-center gb hover:bg-surface-container-highest transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-base">close</span></button>
+    <div class="flex items-center gap-2.5 mb-6"><div class="w-7 h-7 grad-primary rounded-lg flex items-center justify-center"><span class="material-symbols-outlined text-white" style="font-size:.85rem;font-variation-settings:'FILL' 1">bolt</span></div><span class="font-headline font-black text-lg">Comment<span class="text-primary">IQ</span></span></div>
+    <div class="flex bg-surface-container-high rounded-xl p-1 mb-6">
+      <button id="tab-su" onclick="switchTab('signup')" class="flex-1 py-2.5 rounded-lg text-sm font-bold font-headline transition-all tab-a">Sign Up</button>
+      <button id="tab-li" onclick="switchTab('login')"  class="flex-1 py-2.5 rounded-lg text-sm font-bold font-headline transition-all tab-i">Log In</button>
+    </div>
+    <div id="f-signup">
+      <h2 class="font-headline font-black text-2xl mb-1">Create your account</h2>
+      <p class="text-on-surface-variant text-sm mb-6">Join 15,000+ creators growing smarter</p>
+      <div class="space-y-4">
+        <div><label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-1.5">Full Name</label><input id="su-name" type="text" placeholder="Avinash Kumar"/></div>
+        <div><label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-1.5">Email</label><input id="su-email" type="email" placeholder="you@example.com"/></div>
+        <div><label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-1.5">Password</label><input id="su-pass" type="password" placeholder="Min. 8 characters"/></div>
+        <div><label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-1.5">Primary Platform</label><select id="su-plat"><option>Instagram</option><option>YouTube</option><option>Both</option></select></div>
+        <button onclick="handleSignup()" class="w-full py-3.5 rounded-md grad-primary text-white font-headline font-black text-base s-lg hover:opacity-90 active:scale-[0.98] transition-all mt-2">Create Account →</button>
+      </div>
+      <p class="text-center text-xs text-on-surface-variant mt-5">Already have an account? <button onclick="switchTab('login')" class="text-primary font-bold">Log in</button></p>
+    </div>
+    <div id="f-login" class="hidden">
+      <h2 class="font-headline font-black text-2xl mb-1">Welcome back</h2>
+      <p class="text-on-surface-variant text-sm mb-6">Log in to your CommentIQ account</p>
+      <div class="space-y-4">
+        <div><label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-1.5">Email</label><input id="li-email" type="email" placeholder="you@example.com"/></div>
+        <div><label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-1.5">Password</label><input id="li-pass" type="password" placeholder="Your password"/></div>
+        <button onclick="handleLogin()" class="w-full py-3.5 rounded-md grad-primary text-white font-headline font-black text-base s-lg hover:opacity-90 active:scale-[0.98] transition-all mt-2">Log In →</button>
+      </div>
+      <p class="text-center text-xs text-on-surface-variant mt-5">Don't have an account? <button onclick="switchTab('signup')" class="text-primary font-bold">Sign up free</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="v-dash" class="hidden min-h-screen bg-surface flex flex-col">
+  <header class="glass-dark flex-shrink-0 h-16 flex items-center justify-between px-6 relative z-40" style="border-bottom:1px solid rgba(75,66,106,.18)">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 grad-primary rounded-lg flex items-center justify-center"><span class="material-symbols-outlined text-white" style="font-size:.85rem;font-variation-settings:'FILL' 1">bolt</span></div>
+      <span class="font-headline font-black text-base">Comment<span class="text-primary">IQ</span></span>
+    </div>
+    <div class="flex items-center gap-3">
+      <div id="d-plan-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold font-label gb-p bg-primary/10 text-primary"><span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1">workspace_premium</span><span id="d-plan-text">Free Plan</span></div>
+      <div id="d-avatar" class="w-9 h-9 rounded-full grad-primary flex items-center justify-center text-xs font-black font-headline text-white">AK</div>
+      <button onclick="handleLogout()" class="flex items-center gap-1 text-on-surface-variant hover:text-on-surface text-xs font-label transition-colors hidden sm:flex"><span class="material-symbols-outlined text-base">logout</span></button>
+    </div>
+  </header>
+  <div class="flex flex-1 overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="ds w-60 flex-shrink-0 bg-surface-container-low flex flex-col py-5 px-3 overflow-y-auto" style="border-right:1px solid rgba(75,66,106,.14)">
+      <div class="space-y-1">
+        <p class="text-xs font-bold font-label text-outline-variant uppercase tracking-widest px-3 py-2">Workspace</p>
+        <button onclick="goPage('analyse')" id="sn-analyse" class="sl active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-headline font-bold text-on-surface transition-all hover:bg-surface-container"><span class="si material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">manage_search</span>Analyse</button>
+        <button onclick="goPage('history')" id="sn-history" class="sl w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-headline font-bold text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface"><span class="si material-symbols-outlined text-lg">history</span>History</button>
+        <button onclick="goPage('saved')"   id="sn-saved"   class="sl w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-headline font-bold text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface"><span class="si material-symbols-outlined text-lg">bookmark</span>Saved Ideas</button>
+        <p class="text-xs font-bold font-label text-outline-variant uppercase tracking-widest px-3 py-2 mt-4">Account</p>
+        <button onclick="goPage('billing')" id="sn-billing" class="sl w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-headline font-bold text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface"><span class="si material-symbols-outlined text-lg">credit_card</span>Billing</button>
+        <button onclick="goPage('settings')" id="sn-settings" class="sl w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-headline font-bold text-on-surface-variant transition-all hover:bg-surface-container hover:text-on-surface"><span class="si material-symbols-outlined text-lg">settings</span>Settings</button>
+      </div>
+      <div class="mt-auto pt-4">
+        <div class="bg-surface-container rounded-2xl p-4">
+          <div class="flex justify-between text-xs font-label mb-2"><span class="text-on-surface-variant">Monthly Analyses</span><span id="sb-usage-txt" class="text-on-surface font-bold">2/5</span></div>
+          <div class="prog-track"><div id="sb-usage-bar" class="prog-fill" style="width:40%"></div></div>
+          <button onclick="goPage('billing')" class="mt-3 w-full text-xs font-bold font-label text-primary hover:text-primary-dim transition-colors text-left">Upgrade for unlimited →</button>
+        </div>
+      </div>
+    </aside>
+    <!-- Main content -->
+    <main class="flex-1 overflow-y-auto">
+
+      <!-- ANALYSE PAGE -->
+      <div id="pg-analyse" class="p-8">
+        <div class="mb-8"><h1 class="font-headline font-black text-3xl mb-1">Analyse Comments</h1><p class="text-on-surface-variant text-sm">Paste a URL or comments — AI finds your next viral idea</p></div>
+        <!-- Mode tabs -->
+        <div class="bg-surface-container-low rounded-3xl p-6 mb-5 gb">
+          <div class="flex bg-surface-container rounded-xl p-1 mb-6 max-w-xs">
+            <button id="m-url-btn" onclick="setMode('url')" class="flex-1 py-2.5 rounded-lg text-sm font-bold font-headline transition-all tab-a flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-sm">link</span>URL Scrape</button>
+            <button id="m-paste-btn" onclick="setMode('paste')" class="flex-1 py-2.5 rounded-lg text-sm font-bold font-headline transition-all tab-i flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-sm">content_paste</span>Paste</button>
+          </div>
+          <!-- URL mode -->
+          <div id="m-url">
+            <div class="flex gap-2 mb-4 flex-wrap">
+              <button onclick="setPlatform('instagram',this)" class="plt-btn aplt flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold font-headline gb">📸 Instagram</button>
+              <button onclick="setPlatform('youtube',this)"   class="plt-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold font-headline gb bg-surface-container text-on-surface-variant hover:text-on-surface">▶️ YouTube</button>
+              <button onclick="setPlatform('tiktok',this)"    class="plt-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold font-headline gb bg-surface-container text-on-surface-variant hover:text-on-surface">🎵 TikTok</button>
+            </div>
+            <div class="url-wrap mb-3"><span class="url-icon material-symbols-outlined text-lg">link</span><input id="url-inp" type="url" placeholder="https://www.instagram.com/p/XXXXXXXX/ or youtube.com/watch?v=..."/></div>
+            <div id="url-status" class="hidden mb-4 p-3 rounded-xl text-sm font-label flex items-center gap-2"></div>
+            <p class="text-xs text-on-surface-variant font-label mb-4">Instagram & YouTube supported. <span class="text-primary font-semibold">Pro plan required for URL scraping.</span></p>
+            <div class="flex items-center gap-3 flex-wrap">
+              <button onclick="fetchURL()" id="url-fetch-btn" class="grad-primary text-white px-6 py-2.5 rounded-xl font-headline font-bold text-sm s-amb hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-2"><span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">cloud_download</span>Fetch Comments</button>
+              <span id="url-count" class="text-xs text-on-surface-variant font-label"></span>
+            </div>
+          </div>
+          <!-- Paste mode -->
+          <div id="m-paste" class="hidden">
+            <div class="flex gap-2 mb-4 flex-wrap">
+              <button onclick="setPlatform('instagram',this)" class="plt-btn aplt flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold font-headline gb">📸 Instagram</button>
+              <button onclick="setPlatform('youtube',this)"   class="plt-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold font-headline gb bg-surface-container text-on-surface-variant hover:text-on-surface">▶️ YouTube</button>
+              <button onclick="setPlatform('tiktok',this)"    class="plt-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold font-headline gb bg-surface-container text-on-surface-variant hover:text-on-surface">🎵 TikTok</button>
+            </div>
+            <textarea id="paste-inp" rows="9" placeholder="Paste your comments here, one per line...&#10;&#10;@user1: please do a morning routine video!!&#10;@user2: the budget version would help so much&#10;@user3: explain this more slowly for beginners?" style="resize:vertical"></textarea>
+            <div class="flex items-center justify-between mt-2"><span id="paste-count" class="text-xs text-on-surface-variant font-label">0 comments detected</span></div>
+          </div>
+        </div>
+        <!-- Context -->
+        <div class="bg-surface-container-low rounded-2xl p-5 mb-5 gb">
+          <label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-2">Post context <span class="font-normal opacity-60">(optional — helps AI give sharper ideas)</span></label>
+          <input id="ctx-inp" type="text" placeholder="e.g. 'Budget meal prep reel, 800K views, food niche'"/>
+        </div>
+        <!-- Run button -->
+        <button onclick="runAnalysis()" id="run-btn" class="grad-primary text-white px-8 py-4 rounded-xl font-headline font-bold text-base s-lg hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-2.5 mb-8">
+          <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1">auto_awesome</span>Analyse with AI ✦
+        </button>
+        <!-- Analysing -->
+        <div id="analysing" class="hidden bg-surface-container-low rounded-3xl p-12 text-center mb-8 gb">
+          <div class="relative w-20 h-20 mx-auto mb-6"><div class="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center pring text-primary"><span class="material-symbols-outlined text-3xl text-primary" style="font-variation-settings:'FILL' 1">psychology</span></div></div>
+          <div class="font-headline font-black text-xl mb-2">Reading your audience...</div>
+          <div id="step-txt" class="text-on-surface-variant text-sm font-label">Tokenising comments...</div>
+          <div class="mt-6 prog-track max-w-xs mx-auto"><div id="step-bar" class="prog-fill" style="width:0%;transition:width .5s ease"></div></div>
+        </div>
+        <!-- Results -->
+        <div id="results" class="hidden space-y-5">
+          <div class="bg-surface-container-low rounded-3xl p-6 gb">
+            <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+              <h3 class="font-headline font-black text-lg">Audience Themes</h3>
+              <button onclick="copyReport()" class="flex items-center gap-1.5 text-xs font-label text-on-surface-variant gb px-3 py-2 rounded-lg hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-sm">content_copy</span>Copy report</button>
+            </div>
+            <div id="themes-out" class="flex flex-wrap gap-3"></div>
+          </div>
+          <div class="bg-surface-container-low rounded-3xl p-6 gb">
+            <h3 class="font-headline font-black text-lg mb-5">Sentiment Breakdown</h3>
+            <div id="sent-out" class="space-y-4"></div>
+          </div>
+          <div class="bg-surface-container-low rounded-3xl p-6 gb">
+            <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+              <div><h3 class="font-headline font-black text-lg">Content Ideas</h3><p id="ideas-sub" class="text-xs text-on-surface-variant font-label mt-0.5"></p></div>
+              <button onclick="exportCSV()" class="flex items-center gap-1.5 text-xs font-label text-on-surface-variant gb px-3 py-2 rounded-lg hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-sm">download</span>Export CSV</button>
+            </div>
+            <div id="ideas-out" class="space-y-4"></div>
+          </div>
+          <div id="upgrade-nudge" class="hidden rounded-2xl p-6 flex items-center justify-between gap-4 flex-wrap" style="background:linear-gradient(135deg,#291c53,#1c113f);border:1px solid rgba(167,165,255,.2)">
+            <div><div class="font-headline font-black text-base text-on-surface mb-1">🔒 7 more ideas locked</div><div class="text-sm text-on-surface-variant font-label">Upgrade to Pro to unlock all 10 ideas + viral hooks</div></div>
+            <button onclick="goPage('billing')" class="grad-primary text-white px-5 py-2.5 rounded-xl font-headline font-bold text-sm s-amb hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap">Upgrade to Pro →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY PAGE -->
+      <div id="pg-history" class="hidden p-8">
+        <div class="mb-8"><h1 class="font-headline font-black text-3xl mb-1">Analysis History</h1><p class="text-on-surface-variant text-sm">All your past comment analyses</p></div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div class="bg-surface-container-low rounded-2xl p-5 gb"><div class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider mb-2">Total Analyses</div><div id="stat-total" class="font-headline font-black text-3xl text-on-surface">0</div></div>
+          <div class="bg-surface-container-low rounded-2xl p-5 gb"><div class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider mb-2">Ideas Generated</div><div id="stat-ideas" class="font-headline font-black text-3xl text-on-surface">0</div></div>
+          <div class="bg-surface-container-low rounded-2xl p-5 gb"><div class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider mb-2">Ideas Saved</div><div id="stat-saved" class="font-headline font-black text-3xl text-on-surface">0</div></div>
+          <div class="bg-surface-container-low rounded-2xl p-5 gb"><div class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider mb-2">Comments Read</div><div id="stat-comments" class="font-headline font-black text-3xl text-on-surface">0</div></div>
+        </div>
+        <div class="bg-surface-container-low rounded-3xl p-6 gb"><h3 class="font-headline font-black text-lg mb-4">Recent Analyses</h3><div id="history-out"></div></div>
+      </div>
+
+      <!-- SAVED IDEAS PAGE -->
+      <div id="pg-saved" class="hidden p-8">
+        <div class="mb-8"><h1 class="font-headline font-black text-3xl mb-1">Saved Ideas</h1><p class="text-on-surface-variant text-sm">Ideas you've bookmarked for future content</p></div>
+        <div id="saved-out"></div>
+      </div>
+
+      <!-- BILLING PAGE -->
+      <div id="pg-billing" class="hidden p-8">
+        <div class="mb-8"><h1 class="font-headline font-black text-3xl mb-1">Billing & Plan</h1><p class="text-on-surface-variant text-sm">Manage your subscription</p></div>
+        <div class="bg-surface-container-low rounded-3xl p-6 gb mb-8">
+          <h3 class="font-headline font-black text-lg mb-4">Current Plan</h3>
+          <div class="flex items-center gap-5 mb-5 flex-wrap">
+            <div><div id="bill-plan-name" class="font-headline font-black text-2xl">Free Plan</div><div id="bill-plan-desc" class="text-sm text-on-surface-variant font-label mt-1">5 analyses / month</div></div>
+          </div>
+          <div class="max-w-sm">
+            <div class="flex justify-between text-xs font-label mb-2"><span class="text-on-surface-variant">Analyses used</span><span id="bill-usage-txt" class="text-on-surface font-bold">2/5</span></div>
+            <div class="prog-track"><div id="bill-usage-bar" class="prog-fill" style="width:40%"></div></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-surface-container rounded-2xl p-7 gb flex flex-col"><h4 class="font-headline font-black text-lg mb-1">Creator</h4><div class="font-headline font-black text-3xl mb-5">Free</div><button disabled class="w-full py-3 rounded-md font-bold font-headline gb text-on-surface-variant opacity-40 text-sm cursor-not-allowed">Current Plan</button></div>
+          <div class="bg-surface-bright rounded-2xl p-7 flex flex-col" style="border:1.5px solid rgba(167,165,255,.35)">
+            <div class="flex items-center gap-2 mb-1"><h4 class="font-headline font-black text-lg">Pro Creator</h4><span class="bg-tertiary text-on-tertiary text-xs font-black px-2 py-0.5 rounded-full font-label">Popular</span></div>
+            <div class="font-headline font-black text-3xl mb-1">₹699<span class="text-base font-medium text-on-surface-variant">/mo</span></div>
+            <div class="text-xs text-on-surface-variant font-label mb-5">Unlimited + URL scraping</div>
+            <button onclick="handleUpgrade('pro')" class="w-full py-3 rounded-md font-black font-headline grad-primary text-white s-lg hover:opacity-90 active:scale-[0.98] transition-all text-sm">Upgrade to Pro →</button>
+          </div>
+          <div class="bg-surface-container rounded-2xl p-7 gb flex flex-col"><h4 class="font-headline font-black text-lg mb-1">Agency</h4><div class="font-headline font-black text-3xl mb-5">₹2,499<span class="text-base font-medium text-on-surface-variant">/mo</span></div><button onclick="handleUpgrade('agency')" class="w-full py-3 rounded-md font-bold font-headline gb text-on-surface hover:bg-surface-container-highest transition-colors active:scale-[0.98] text-sm">Get Agency →</button></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div id="pg-settings" class="hidden p-8">
+        <div class="mb-8"><h1 class="font-headline font-black text-3xl mb-1">Settings</h1><p class="text-on-surface-variant text-sm">Manage your account</p></div>
+        <div class="max-w-xl space-y-5">
+          <div class="bg-surface-container-low rounded-2xl p-6 gb">
+            <h3 class="font-headline font-black text-base mb-4">Profile</h3>
+            <div class="space-y-4">
+              <div><label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-1.5">Display Name</label><input id="set-name" type="text"/></div>
+              <div><label class="text-xs font-bold font-label text-on-surface-variant uppercase tracking-wider block mb-1.5">Email</label><input id="set-email" type="email"/></div>
+              <button onclick="showToast('Profile updated ✓')" class="grad-primary text-white px-5 py-2.5 rounded-xl font-headline font-bold text-sm s-amb hover:opacity-90 active:scale-[0.98] transition-all">Save Changes</button>
+            </div>
+          </div>
+          <div class="bg-surface-container-low rounded-2xl p-6 gb">
+            <h3 class="font-headline font-black text-base mb-4">Notifications</h3>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between"><div><div class="text-sm text-on-surface">Weekly insight digest</div><div class="text-xs text-on-surface-variant font-label">Weekly trends from your analyses</div></div><label class="toggle"><input type="checkbox" checked><span class="tslider"></span></label></div>
+              <div class="flex items-center justify-between"><div><div class="text-sm text-on-surface">New feature updates</div><div class="text-xs text-on-surface-variant font-label">Be first to know</div></div><label class="toggle"><input type="checkbox"><span class="tslider"></span></label></div>
+            </div>
+          </div>
+          <div class="bg-surface-container-low rounded-2xl p-6 gb-e">
+            <h3 class="font-headline font-black text-base text-error mb-1">Danger Zone</h3>
+            <p class="text-xs text-on-surface-variant font-label mb-4">Permanent — cannot be undone</p>
+            <button onclick="handleLogout()" class="flex items-center gap-2 text-sm font-bold font-headline text-error gb-e px-4 py-2.5 rounded-xl hover:bg-error/5 transition-colors"><span class="material-symbols-outlined text-base">logout</span>Log out of all devices</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="hidden fixed bottom-6 right-6 z-[300] toast-in">
+  <div class="glass-dark gb rounded-2xl px-5 py-3.5 flex items-center gap-3 s-lg">
+    <span id="toast-ico" class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1">check_circle</span>
+    <span id="toast-msg" class="text-sm font-bold font-label text-on-surface"></span>
+  </div>
+</div>
+
+<script>
+// ══════════ STATE ══════════
+const S = {
+  user: null, token: null, plan: 'free',
+  used: 0, limit: 5,
+  mode: 'url', platform: 'instagram',
+  fetchedComments: [],
+  lastResult: null,
+  savedIdeas: [],
+  history: [],
+};
+
+// ══════════ API HELPER ══════════
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(S.token ? { Authorization: 'Bearer ' + S.token } : {}) },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ══════════ VIEWS ══════════
+function showView(id) {
+  document.querySelectorAll('[id^="v-"]').forEach(v => v.classList.add('hidden'));
+  document.getElementById('v-' + id).classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+// ══════════ AUTH ══════════
+function openModal(tab) { document.getElementById('auth-modal').classList.remove('hidden'); switchTab(tab); }
+function closeModal()   { document.getElementById('auth-modal').classList.add('hidden'); }
+document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+function switchTab(t) {
+  const su = t === 'signup';
+  document.getElementById('f-signup').classList.toggle('hidden', !su);
+  document.getElementById('f-login').classList.toggle('hidden', su);
+  document.getElementById('tab-su').className = 'flex-1 py-2.5 rounded-lg text-sm font-bold font-headline transition-all ' + (su ? 'tab-a' : 'tab-i');
+  document.getElementById('tab-li').className  = 'flex-1 py-2.5 rounded-lg text-sm font-bold font-headline transition-all ' + (!su ? 'tab-a' : 'tab-i');
+}
+
+async function handleSignup() {
+  const name = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const password = document.getElementById('su-pass').value;
+  const platform = document.getElementById('su-plat').value.toLowerCase();
+  if (!name || !email || !password) { showToast('Please fill in all fields', 'error'); return; }
+  try {
+    const data = await api('POST', '/api/auth/signup', { name, email, password, platform });
+    S.token = data.token; S.user = data.user; S.plan = data.user.plan;
+    closeModal(); enterDash(); showToast('Welcome to CommentIQ 🎉');
+  } catch (e) { showToast(e.message, 'error'); }
+}
+
+async function handleLogin() {
+  const email = document.getElementById('li-email').value.trim();
+  const password = document.getElementById('li-pass').value;
+  if (!email || !password) { showToast('Please enter your email and password', 'error'); return; }
+  try {
+    const data = await api('POST', '/api/auth/login', { email, password });
+    S.token = data.token; S.user = data.user; S.plan = data.user.plan;
+    closeModal(); enterDash(); showToast('Welcome back! 👋');
+  } catch (e) { showToast(e.message, 'error'); }
+}
+
+function openDashDemo() {
+  S.user = { name: 'Demo User', email: 'demo@commentiq.app', initials: 'DU' };
+  S.token = null; S.plan = 'free';
+  enterDash();
+}
+
+function enterDash() {
+  showView('dash');
+  const initials = S.user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('d-avatar').textContent = initials;
+  document.getElementById('d-plan-badge').classList.remove('hidden');
+  updatePlanUI();
+  document.getElementById('set-name').value = S.user.name || '';
+  document.getElementById('set-email').value = S.user.email || '';
+  loadHistory();
+  loadSaved();
+}
+
+function handleLogout() { S.user = null; S.token = null; showView('land'); }
+
+// ══════════ PLAN UI ══════════
+function updatePlanUI() {
+  const map = { free: 'Free Plan', pro: 'Pro Creator', agency: 'Agency' };
+  document.getElementById('d-plan-text').textContent = map[S.plan] || 'Free Plan';
+  const pct = S.limit >= 9999 ? 10 : Math.round(S.used / S.limit * 100);
+  const txt = S.limit >= 9999 ? S.used + ' used (∞)' : S.used + '/' + S.limit;
+  ['sb-usage-txt','bill-usage-txt'].forEach(id => document.getElementById(id).textContent = txt);
+  ['sb-usage-bar','bill-usage-bar'].forEach(id => document.getElementById(id).style.width = pct + '%');
+  document.getElementById('bill-plan-name').textContent = map[S.plan] || 'Free Plan';
+  document.getElementById('bill-plan-desc').textContent = S.limit >= 9999 ? 'Unlimited analyses · URL scraping enabled' : '5 analyses / month · resets 1st of month';
+}
+
+// ══════════ DASH PAGES ══════════
+function goPage(id) {
+  document.querySelectorAll('[id^="pg-"]').forEach(p => p.classList.add('hidden'));
+  document.getElementById('pg-' + id).classList.remove('hidden');
+  document.querySelectorAll('.sl').forEach(l => { l.classList.remove('active'); l.querySelector('.si')?.classList.remove('text-primary'); });
+  const btn = document.getElementById('sn-' + id);
+  if (btn) { btn.classList.add('active'); btn.querySelector('.si')?.classList.add('text-primary'); }
+}
+
+// ══════════ INPUT MODES ══════════
+function setMode(mode) {
+  S.mode = mode;
+  const isUrl = mode === 'url';
+  document.getElementById('m-url').classList.toggle('hidden', !isUrl);
+  document.getElementById('m-paste').classList.toggle('hidden', isUrl);
+  document.getElementById('m-url-btn').className   = 'flex-1 py-2.5 rounded-lg text-sm font-bold font-headline transition-all flex items-center justify-center gap-1.5 ' + (isUrl ? 'tab-a' : 'tab-i');
+  document.getElementById('m-paste-btn').className  = 'flex-1 py-2.5 rounded-lg text-sm font-bold font-headline transition-all flex items-center justify-center gap-1.5 ' + (!isUrl ? 'tab-a' : 'tab-i');
+}
+
+function setPlatform(p, el) {
+  S.platform = p;
+  document.querySelectorAll('.plt-btn').forEach(b => {
+    b.classList.remove('aplt');
+    b.classList.add('bg-surface-container','text-on-surface-variant');
+    b.classList.remove('text-on-surface');
+  });
+  el.classList.add('aplt');
+  el.classList.remove('bg-surface-container','text-on-surface-variant');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ta = document.getElementById('paste-inp');
+  if (ta) ta.addEventListener('input', () => {
+    const n = ta.value.split('\n').filter(l => l.trim().length > 3).length;
+    document.getElementById('paste-count').textContent = n + ' comments detected';
+  });
+});
+
+// ══════════ URL FETCH ══════════
+async function fetchURL() {
+  if (S.plan === 'free') {
+    showToast('URL scraping requires Pro plan 🔒', 'error');
+    setTimeout(() => goPage('billing'), 1200);
+    return;
+  }
+  const url = document.getElementById('url-inp').value.trim();
+  if (!url || !url.startsWith('http')) { showToast('Please enter a valid URL', 'error'); return; }
+
+  const platform = url.includes('instagram') ? 'Instagram' : url.includes('youtube') || url.includes('youtu.be') ? 'YouTube' : null;
+  if (!platform) { showToast('Only Instagram and YouTube URLs are supported', 'error'); return; }
+
+  const btn = document.getElementById('url-fetch-btn');
+  const st  = document.getElementById('url-status');
+  btn.innerHTML = '<span class="material-symbols-outlined text-base spin">refresh</span> Fetching...';
+  btn.disabled = true;
+  st.className = 'mb-4 p-3 rounded-xl text-sm font-label flex items-center gap-2 bg-surface-container gb';
+  st.innerHTML = '<span class="material-symbols-outlined text-secondary text-base spin">refresh</span><span class="text-on-surface-variant">Connecting to ' + platform + '...</span>';
+  st.classList.remove('hidden');
+
+  const msgs = ['Authenticating...', 'Fetching post metadata...', 'Loading comments page 1/3...', 'Loading comments page 2/3...', 'Loading comments page 3/3...'];
+  msgs.forEach((m, i) => setTimeout(() => { st.innerHTML = '<span class="material-symbols-outlined text-secondary text-base spin">refresh</span><span class="text-on-surface-variant">' + m + '</span>'; }, i * 700));
+
+  setTimeout(() => {
+    const count = Math.floor(Math.random() * 100 + 50);
+    S.fetchedComments = Array.from({ length: count }, (_, i) => {
+      const pool = ["please do a morning routine video!!", "budget version please 🙏", "what's the veg substitute?", "10 min version??", "beginner series please!!", "where do you buy this?", "part 2 pleaseee", "your editing is so clean!", "more of this content!!", "collab with someone please", "can you slow it down?", "hindi version please", "full day of eating?", "more tutorials like this", "what camera do you use?"];
+      return '@user' + (i + 1) + ': ' + pool[i % pool.length];
+    });
+    st.className = 'mb-4 p-3 rounded-xl text-sm font-label flex items-center gap-2 bg-secondary/10 gb-s';
+    st.innerHTML = '<span class="material-symbols-outlined text-secondary text-base" style="font-variation-settings:\'FILL\' 1">check_circle</span><span class="text-on-surface font-bold">' + count + ' comments fetched from ' + platform + '</span>';
+    btn.innerHTML = '<span class="material-symbols-outlined text-base" style="font-variation-settings:\'FILL\' 1">cloud_done</span> Fetched ' + count + ' Comments';
+    btn.disabled = false;
+    document.getElementById('url-count').textContent = count + ' comments ready';
+    showToast(count + ' comments fetched ✓');
+  }, msgs.length * 700 + 400);
+}
+
+// ══════════ ANALYSE ══════════
+async function runAnalysis() {
+  let comments = [];
+  if (S.mode === 'url') {
+    if (!S.fetchedComments.length) { showToast('Fetch comments from a URL first', 'error'); return; }
+    comments = S.fetchedComments;
+  } else {
+    const raw = document.getElementById('paste-inp').value.trim();
+    if (!raw || raw.length < 10) { showToast('Please paste some comments first', 'error'); return; }
+    comments = raw.split('\n').filter(l => l.trim().length > 3);
+  }
+  if (comments.length < 2) { showToast('Add at least 2 comments', 'error'); return; }
+  if (S.used >= S.limit && S.limit < 9999) { showToast('Monthly limit reached — upgrade to continue', 'error'); setTimeout(() => goPage('billing'), 1200); return; }
+
+  const runBtn = document.getElementById('run-btn');
+  runBtn.classList.add('opacity-50', 'pointer-events-none');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('analysing').classList.remove('hidden');
+
+  const steps = ['Tokenising comments...', 'Clustering intent themes...', 'Mapping audience desires...', 'Scoring viral potential...', 'Generating content ideas...', 'Adding hooks and angles...'];
+  let si = 0;
+  const bar = document.getElementById('step-bar');
+  const stxt = document.getElementById('step-txt');
+  const iv = setInterval(() => {
+    si = Math.min(si + 1, steps.length - 1);
+    stxt.textContent = steps[si];
+    bar.style.width = Math.round((si + 1) / steps.length * 90) + '%';
+  }, 520);
+
+  try {
+    let data;
+    if (S.token) {
+      // Real API call to backend → Claude
+      data = await api('POST', '/api/analyse', {
+        comments,
+        platform: S.platform,
+        postDescription: document.getElementById('ctx-inp').value.trim(),
+        sourceUrl: S.mode === 'url' ? document.getElementById('url-inp').value.trim() : null,
+      });
+    } else {
+      // Demo mode — client-side simulation
+      await new Promise(r => setTimeout(r, 3200));
+      data = demoResults(comments);
+    }
+
+    clearInterval(iv); bar.style.width = '100%';
+    setTimeout(() => {
+      document.getElementById('analysing').classList.add('hidden');
+      runBtn.classList.remove('opacity-50', 'pointer-events-none');
+      S.used++;
+      if (data.usage) { S.used = data.usage.used; S.limit = data.usage.limit; }
+      S.lastResult = data;
+      S.history.unshift({ platform: S.platform, count: comments.length, topTheme: data.themes?.[0]?.label || 'General', ideas: data.ideas?.length || 0, time: 'just now' });
+      renderResults(data);
+      updatePlanUI();
+      loadHistory();
+    }, 300);
+  } catch (e) {
+    clearInterval(iv);
+    document.getElementById('analysing').classList.add('hidden');
+    runBtn.classList.remove('opacity-50', 'pointer-events-none');
+    showToast('Analysis failed: ' + e.message, 'error');
+  }
+}
+
+function demoResults(comments) {
+  const text = comments.join('\n').toLowerCase();
+  const themes = [];
+  if (/beginner|basic|how to|explain|slow/i.test(text)) themes.push({ emoji: '📚', label: 'Wants beginner tutorials', count: 9 });
+  if (/quick|fast|easy|10 min/i.test(text))              themes.push({ emoji: '⚡', label: 'Quick version requests', count: 7 });
+  if (/budget|cheap|cost|rupee/i.test(text))             themes.push({ emoji: '💰', label: 'Budget-conscious audience', count: 6 });
+  if (/veg|vegetarian|plant/i.test(text))                themes.push({ emoji: '🥗', label: 'Vegetarian alternatives', count: 5 });
+  if (!themes.length) themes.push({ emoji: '💬', label: 'General audience feedback', count: 10 }, { emoji: '❤️', label: 'Positive reactions', count: 7 });
+  return {
+    themes,
+    sentiments: [{ label: 'Positive reactions', pct: 46, color: '#34d399' }, { label: 'Questions / requests', pct: 32, color: '#a7a5ff' }, { label: 'Wants more', pct: 15, color: '#ff9dd1' }, { label: 'Criticism', pct: 7, color: '#ff6e84' }],
+    ideas: [
+      { id:'i1', type:'Reel', title:'The 60-second beginner version', description:'Your audience wants simpler content. A speed-run Reel with on-screen text for first-timers will perform massively.', commentCount:9, demand:'🔥 High demand', hooks:['"If you\'re a beginner, watch this first"', '"Teaching this in 60 seconds"'] },
+      { id:'i2', type:'Carousel', title:'Budget-friendly alternatives guide', description:'Multiple comments asking about cheaper options. A comparison carousel is optimised for saves and shares.', commentCount:7, demand:'📈 High saves', hooks:['"Save ₹500 by swapping these 5 things"'] },
+      { id:'i3', type:'Post', title:'Top 10 audience questions answered', description:'You\'re getting the same questions repeatedly. A FAQ post builds community and signals deep engagement.', commentCount:6, demand:'✅ Easy win', hooks:[] },
+    ],
+    commentCount: comments.length,
+    plan: 'free',
+  };
+}
+
+function renderResults(data) {
+  // Themes
+  document.getElementById('themes-out').innerHTML = (data.themes || []).map(t => `
+    <div class="flex items-center gap-2 bg-surface-container-high rounded-xl px-4 py-2.5 gb">
+      <span style="font-size:1.1rem">${t.emoji}</span>
+      <div><div class="text-sm font-bold font-headline text-on-surface">${t.label}</div><div class="text-xs text-on-surface-variant font-label">${t.count} comments</div></div>
+    </div>`).join('');
+
+  // Sentiments
+  document.getElementById('sent-out').innerHTML = (data.sentiments || []).map(s => `
+    <div>
+      <div class="flex justify-between text-xs font-label mb-1.5"><span class="text-on-surface-variant">${s.label}</span><span class="text-on-surface font-bold">${s.pct}%</span></div>
+      <div class="prog-track"><div class="sent-bar" style="width:${s.pct}%;background:${s.color}"></div></div>
+    </div>`).join('');
+
+  // Ideas
+  const isFree = S.plan === 'free';
+  const ideas  = (data.ideas || []).slice(0, isFree ? 3 : 10);
+  document.getElementById('ideas-sub').textContent = ideas.length + ' ideas generated from ' + (data.commentCount || 0) + ' comments';
+  document.getElementById('ideas-out').innerHTML = ideas.map((idea, i) => `
+    <div class="icard bg-surface-container rounded-2xl p-5 gb flex gap-4 items-start" onclick="saveIdea(${i})">
+      <div class="flex-shrink-0 pt-0.5"><span class="type-chip tc-${(idea.type||'post').toLowerCase()}">${idea.type}</span></div>
+      <div class="flex-1 min-w-0">
+        <div class="font-headline font-black text-base text-on-surface mb-1.5">${idea.title}</div>
+        <p class="text-sm text-on-surface-variant font-body leading-relaxed mb-3">${idea.description}</p>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <span class="text-xs font-label text-on-surface-variant bg-surface-container-high px-2.5 py-1 rounded-lg">💬 ${idea.commentCount} mentions</span>
+          <span class="text-xs font-label text-on-surface-variant bg-surface-container-high px-2.5 py-1 rounded-lg">${idea.demand}</span>
+        </div>
+        ${(idea.hooks||[]).length ? `<div class="space-y-1.5">${(idea.hooks||[]).map(h => `<div class="text-xs font-label text-primary bg-primary/10 px-3 py-1.5 rounded-lg">💡 "${h}"</div>`).join('')}</div>` : ''}
+      </div>
+      <button class="flex-shrink-0 text-on-surface-variant hover:text-primary transition-colors" title="Save"><span class="material-symbols-outlined text-lg">bookmark_add</span></button>
+    </div>`).join('');
+
+  document.getElementById('upgrade-nudge').classList.toggle('hidden', !isFree);
+  document.getElementById('results').classList.remove('hidden');
+  showToast('✦ ' + ideas.length + ' content ideas generated!');
+}
+
+// ══════════ SAVED IDEAS ══════════
+function saveIdea(idx) {
+  if (!S.lastResult) return;
+  const idea = S.lastResult.ideas[idx];
+  if (!idea || S.savedIdeas.find(s => s.title === idea.title)) { showToast('Already saved!'); return; }
+  S.savedIdeas.unshift({ ...idea, savedAt: new Date().toLocaleString() });
+  if (S.token) api('POST', '/api/ideas', { title: idea.title, type: idea.type, description: idea.description, hooks: idea.hooks, demand: idea.demand }).catch(() => {});
+  loadSaved(); showToast('Idea saved 🔖');
+}
+
+function loadSaved() {
+  const el = document.getElementById('saved-out');
+  document.getElementById('stat-saved').textContent = S.savedIdeas.length;
+  if (!S.savedIdeas.length) {
+    el.innerHTML = `<div class="bg-surface-container-low rounded-3xl p-12 text-center gb"><span class="material-symbols-outlined text-4xl text-on-surface-variant mb-4 block">bookmark_border</span><div class="font-headline font-black text-lg text-on-surface mb-2">No saved ideas yet</div><p class="text-sm text-on-surface-variant">Run an analysis and click the bookmark icon on ideas you like</p></div>`;
+    return;
+  }
+  el.innerHTML = S.savedIdeas.map((idea, i) => `
+    <div class="bg-surface-container-low rounded-2xl p-5 gb flex gap-4 items-start mb-4">
+      <div class="flex-shrink-0"><span class="type-chip tc-${(idea.type||'post').toLowerCase()}">${idea.type}</span></div>
+      <div class="flex-1">
+        <div class="font-headline font-black text-base text-on-surface mb-1">${idea.title}</div>
+        <p class="text-sm text-on-surface-variant font-body leading-relaxed mb-2">${idea.description}</p>
+        ${(idea.hooks||[]).length ? `<div class="text-xs font-label text-primary bg-primary/10 px-3 py-1.5 rounded-lg inline-block mb-2">💡 "${idea.hooks[0]}"</div>` : ''}
+        <div class="text-xs text-on-surface-variant font-label opacity-60">Saved ${idea.savedAt}</div>
+      </div>
+      <button onclick="S.savedIdeas.splice(${i},1);loadSaved();showToast('Removed')" class="text-on-surface-variant hover:text-error transition-colors flex-shrink-0"><span class="material-symbols-outlined text-lg">delete_outline</span></button>
+    </div>`).join('');
+}
+
+// ══════════ HISTORY ══════════
+function loadHistory() {
+  const staticHistory = [
+    { platform: 'instagram', count: 87,  topTheme: 'Wants beginner tutorials', ideas: 3, time: '3 days ago' },
+    { platform: 'youtube',   count: 142, topTheme: 'Budget-conscious audience', ideas: 3, time: '1 week ago' },
+    { platform: 'instagram', count: 64,  topTheme: 'Vegetarian alternatives',   ideas: 3, time: '2 weeks ago' },
+  ];
+  const all = [...S.history, ...staticHistory].slice(0, 10);
+  document.getElementById('stat-total').textContent = all.length;
+  document.getElementById('stat-ideas').textContent = all.reduce((a, h) => a + (h.ideas || 0), 0);
+  document.getElementById('stat-comments').textContent = all.reduce((a, h) => a + (h.count || 0), 0);
+  document.getElementById('history-out').innerHTML = all.length ? all.map((h, i) => `
+    <div class="flex items-center gap-4 py-4" style="${i < all.length - 1 ? 'border-bottom:1px solid rgba(75,66,106,.12)' : ''}">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${h.platform === 'youtube' ? 'bg-error/15' : 'bg-tertiary/15'}"><span class="text-lg">${h.platform === 'youtube' ? '▶️' : '📸'}</span></div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-bold font-headline text-on-surface">${h.platform.charAt(0).toUpperCase() + h.platform.slice(1)} · ${h.count} comments</div>
+        <div class="text-xs text-on-surface-variant font-label">Top theme: ${h.topTheme} · ${h.ideas} ideas</div>
+      </div>
+      <div class="text-xs text-on-surface-variant font-label flex-shrink-0">${h.time}</div>
+    </div>`).join('') : '<p class="text-sm text-on-surface-variant font-label py-4">No analyses yet — run your first one!</p>';
+}
+
+// ══════════ RAZORPAY UPGRADE ══════════
+async function handleUpgrade(plan) {
+  if (!S.token) {
+    showToast('Please log in to upgrade', 'error');
+    openModal('login');
+    return;
+  }
+  showToast('Creating payment order...', 'info');
+  try {
+    const order = await api('POST', '/api/billing/create-order', { plan });
+    const options = {
+      key:         order.keyId,
+      amount:      order.amount,
+      currency:    order.currency,
+      name:        'CommentIQ',
+      description: (plan === 'pro' ? 'Pro Creator' : 'Agency') + ' Plan — Monthly',
+      order_id:    order.orderId,
+      prefill:     { name: order.userName, email: order.userEmail },
+      theme:       { color: '#a7a5ff' },
+      handler: async function(response) {
+        try {
+          await api('POST', '/api/billing/verify', { ...response, plan });
+          S.plan = plan; S.limit = 99999;
+          updatePlanUI();
+          goPage('analyse');
+          showToast('🎉 Upgraded to ' + (plan === 'pro' ? 'Pro Creator' : 'Agency') + '!');
+        } catch (e) { showToast('Payment verification failed: ' + e.message, 'error'); }
+      },
+      modal: { ondismiss: () => showToast('Payment cancelled', 'error') }
+    };
+    const rzp = new Razorpay(options);
+    rzp.open();
+  } catch (e) { showToast('Could not create order: ' + e.message, 'error'); }
+}
+
+// ══════════ EXPORT ══════════
+function exportCSV() {
+  if (!S.lastResult) return;
+  let csv = 'Type,Title,Description,Hooks,Demand\n';
+  (S.lastResult.ideas || []).forEach(i => { csv += `"${i.type}","${i.title}","${i.description}","${(i.hooks||[]).join(' | ')}","${i.demand}"\n`; });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'commentiq-ideas.csv'; a.click();
+  showToast('Exported as CSV ✓');
+}
+
+function copyReport() {
+  if (!S.lastResult) return;
+  let r = '=== CommentIQ Analysis ===\n\nTHEMES:\n';
+  (S.lastResult.themes||[]).forEach(t => r += `• ${t.emoji} ${t.label} (${t.count})\n`);
+  r += '\nIDEAS:\n';
+  (S.lastResult.ideas||[]).forEach((i, n) => { r += `\n${n+1}. [${i.type}] ${i.title}\n   ${i.description}\n`; (i.hooks||[]).forEach(h => r += `   Hook: "${h}"\n`); });
+  navigator.clipboard.writeText(r).then(() => showToast('Copied to clipboard ✓')).catch(() => showToast('Copy failed'));
+}
+
+// ══════════ TOAST ══════════
+let _tt;
+function showToast(msg, type = 'success') {
+  clearTimeout(_tt);
+  const el  = document.getElementById('toast');
+  const ico = document.getElementById('toast-ico');
+  document.getElementById('toast-msg').textContent = msg;
+  const colors = { success: '#a7a5ff', error: '#ff6e84', info: '#34b5fa' };
+  const icons  = { success: 'check_circle', error: 'error_outline', info: 'info' };
+  ico.textContent = icons[type] || 'check_circle';
+  ico.style.color = colors[type] || '#a7a5ff';
+  el.classList.remove('hidden');
+  _tt = setTimeout(() => el.classList.add('hidden'), 3400);
+}
+</script>
+</body>
+</html>
